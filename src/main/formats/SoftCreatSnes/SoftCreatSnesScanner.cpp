@@ -38,6 +38,7 @@ BytePattern SoftCreatSnesScanner::ptnLoadSeq(
 	"x"
 	,
 	25);
+
 BytePattern SoftCreatSnesScanner::ptnLoadSeqAlt(
 	"\xfd\xcd\x00"
 	"\xf6\x85\x13\xf0\x0a\xc4\x31\xf6"
@@ -92,26 +93,33 @@ void SoftCreatSnesScanner::searchForSoftCreatSnesFromARAM(RawFile *file) {
   u16 addrSeqList;
   u8 songIndexMax;
   u8 headerAlignSize;
-  BytePattern SoftCreatSnesScanner::ptnLoadSeqAlt(
-	"\xfd\xcd\x00"
-	"\xf6\x85\x13\xf0\x0a\xc4\x31\xf6"
-	"\x80\x13\xc4\x30\x3f\x38\x06\x3d"
-	"\x3d"
-	,
-	"xxx"
-	"x??x?x?x"
-	"??x?x??x"
-	"x"
-	,
-	20);
-  else if (file->searchBytePattern(ptnLoadSeqAlt, ofsLoadSeq))
+  if (file->searchBytePattern(ptnLoadSeq, ofsLoadSeq)) {
+    addrSeqList = file->readShort(ofsLoadSeq + 16);
+    songIndexMax = file->readByte(ofsLoadSeq + 2);
+    u16 addrStartLow = file->readByte(ofsLoadSeq + 16);
+    u16 addrStartHigh = file->readByte(ofsLoadSeq + 9);
+    if (songIndexMax == 0 || addrStartLow > addrStartHigh || addrStartHigh - addrStartLow > songIndexMax) {
+      return;
+    }
+    headerAlignSize = addrStartHigh - addrStartLow;
+  } else if (file->searchBytePattern(ptnLoadSeqAlt, ofsLoadSeq)) {
+    addrSeqList = file->readShort(ofsLoadSeq + 11);
+    u16 addrStartLow = file->readByte(ofsLoadSeq + 11);
+    u16 addrStartHigh = file->readByte(ofsLoadSeq + 4);
+    if (addrStartLow > addrStartHigh) {
+      return;
+    }
+    headerAlignSize = addrStartHigh - addrStartLow;
+    songIndexMax = headerAlignSize;
+  } else {
+    return;
+  }
 
   // search vcmd address table for version check
   u32 ofsVCmdExec;
   u8 VCMD_CUTOFF;
   if (file->searchBytePattern(ptnVCmdExec, ofsVCmdExec)) {
     VCMD_CUTOFF = file->readByte(ofsVCmdExec + 6);
-    // The vcmd address table address is stored at ofsVCmdExec + 16.
   } else {
     return;
   }
@@ -142,7 +150,6 @@ void SoftCreatSnesScanner::searchForSoftCreatSnesFromARAM(RawFile *file) {
       break;
   }
 
-  // TODO: guess song index
   s8 songIndex = (headerAlignSize > 1) ? 1 : 0;
 
   u32 addrSeqHeader = addrSeqList + songIndex;
