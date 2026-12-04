@@ -16,5 +16,6 @@ class SoftCreatSnesScanner : public VGMScanner {
 
  private:
   static BytePattern ptnLoadSeq;
+  static BytePattern ptnLoadSeqAlt;
   static BytePattern ptnVCmdExec;
 };
