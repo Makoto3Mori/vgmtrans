@@ -150,11 +150,9 @@ void SoftCreatSnesScanner::searchForSoftCreatSnesFromARAM(RawFile *file) {
       break;
   }
 
-  s8 songIndex = (headerAlignSize > 1) ? 1 : 0;
-
-  u32 addrSeqHeader = addrSeqList + songIndex;
-  auto* newSeq = pRoot->loadVGMFile<SoftCreatSnesSeq>(file, version, addrSeqHeader, headerAlignSize, name);
-  if (!newSeq) {
-    return;
+    for (u8 songIndex = 0; songIndex < headerAlignSize; songIndex++) {
+    u32 addrSeqHeader = addrSeqList + songIndex;
+    std::string songName = name + " [" + std::to_string(songIndex) + "]";
+    pRoot->loadVGMFile<SoftCreatSnesSeq>(file, version, addrSeqHeader, headerAlignSize, songName);
   }
 }
