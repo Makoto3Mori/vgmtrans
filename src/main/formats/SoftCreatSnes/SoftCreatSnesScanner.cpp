@@ -92,23 +92,19 @@ void SoftCreatSnesScanner::searchForSoftCreatSnesFromARAM(RawFile *file) {
   u16 addrSeqList;
   u8 songIndexMax;
   u8 headerAlignSize;
-  if (file->searchBytePattern(ptnLoadSeq, ofsLoadSeq)) {
-    addrSeqList = file->readShort(ofsLoadSeq + 16);
-
-    songIndexMax = file->readByte(ofsLoadSeq + 2);
-    if (songIndexMax == 0) {
-      return;
-    }
-
-    u16 addrStartLow = file->readByte(ofsLoadSeq + 16);
-    u16 addrStartHigh = file->readByte(ofsLoadSeq + 9);
-    if (addrStartLow > addrStartHigh || addrStartHigh - addrStartLow > songIndexMax) {
-      return;
-    }
-    headerAlignSize = addrStartHigh - addrStartLow;
-  } else {
-    return;
-  }
+  BytePattern SoftCreatSnesScanner::ptnLoadSeqAlt(
+	"\xfd\xcd\x00"
+	"\xf6\x85\x13\xf0\x0a\xc4\x31\xf6"
+	"\x80\x13\xc4\x30\x3f\x38\x06\x3d"
+	"\x3d"
+	,
+	"xxx"
+	"x??x?x?x"
+	"??x?x??x"
+	"x"
+	,
+	20);
+  else if (file->searchBytePattern(ptnLoadSeqAlt, ofsLoadSeq))
 
   // search vcmd address table for version check
   u32 ofsVCmdExec;
@@ -147,7 +143,7 @@ void SoftCreatSnesScanner::searchForSoftCreatSnesFromARAM(RawFile *file) {
   }
 
   // TODO: guess song index
-  s8 songIndex = 1;
+  s8 songIndex = (headerAlignSize > 1) ? 1 : 0;
 
   u32 addrSeqHeader = addrSeqList + songIndex;
   auto* newSeq = pRoot->loadVGMFile<SoftCreatSnesSeq>(file, version, addrSeqHeader, headerAlignSize, name);
