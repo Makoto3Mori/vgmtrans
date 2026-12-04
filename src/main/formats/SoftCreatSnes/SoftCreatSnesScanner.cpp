@@ -38,6 +38,18 @@ BytePattern SoftCreatSnesScanner::ptnLoadSeq(
 	"x"
 	,
 	25);
+BytePattern SoftCreatSnesScanner::ptnLoadSeqAlt(
+	"\xfd\xcd\x00"
+	"\xf6\x85\x13\xf0\x0a\xc4\x31\xf6"
+	"\x80\x13\xc4\x30\x3f\x38\x06\x3d"
+	"\x3d"
+	,
+	"xxx"
+	"x??x?x?x"
+	"??x?x??x"
+	"x"
+	,
+	20);
 
 //; Plok!
 //076e: 3f 85 07  call  $0785
